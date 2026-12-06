@@ -1,6 +1,5 @@
-if ($ === undefined) $ = django.jQuery;
-
-$(document).ready(function($) {
+(function($) {
+$(document).ready(function() {
     function close_dialog(e) {
         $(".dcsic_croppie_container").html("");
         $(".dcsic_overlay").hide();
@@ -40,10 +39,10 @@ $(document).ready(function($) {
 
             $(".cr-slider-wrap").remove();
             croppie_container.html("<div class=\"dcsic_ws\"></div>");
-            window.dcsic_cropobj = $(".dcsic_ws").croppie(cropopts);
+            window.dcsic_cropobj = new Croppie($(".dcsic_ws")[0], cropopts);
             var reader = new FileReader();
             reader.onload = function (pe) {
-                window.dcsic_cropobj.croppie('bind', {
+                window.dcsic_cropobj.bind({
                     url: pe.target.result,
                     zoom: 0
                 });
@@ -56,7 +55,7 @@ $(document).ready(function($) {
     });
 
     $(".dcsic_ok").click(function(e) {
-        window.dcsic_cropobj.croppie('result', {
+        window.dcsic_cropobj.result({
             type: 'base64',
             size: {
                 width: parseInt(window.dcsic_wrapper.data('res-width')),
@@ -71,6 +70,7 @@ $(document).ready(function($) {
             window.dcsic_wrapper.addClass("has_image");
         });
     });
-    $(".dcsic_left").click(function(e) { window.dcsic_cropobj.croppie('rotate', 90); });
-    $(".dcsic_right").click(function(e) { window.dcsic_cropobj.croppie('rotate', -90); });
+    $(".dcsic_left").click(function(e) { window.dcsic_cropobj.rotate(90); });
+    $(".dcsic_right").click(function(e) { window.dcsic_cropobj.rotate(-90); });
 });
+})(window.jQuery || window.django.jQuery);

@@ -7,6 +7,8 @@ This widget differs from [django-image-cropping](https://github.com/jonasundderw
 
 ## Installation and setup
 
+Requires Python 3.12 or newer, Django 5.2, and Pillow 13.0.0 or newer.
+
 Install django-client-side-image-cropping (DCSIC) using pip :
 
     pip install django-client-side-image-cropping
@@ -44,9 +46,9 @@ Every page containing a form using the `ClientsideCroppingWidget` should include
     {% load static %}
     
     <head>
-        <link rel="stylesheet" href="{% static "client_side_image_cropping/cropping.css" %}"></script>
-        <link rel="stylesheet" href="{% static "client_side_image_cropping/cropping_widget.css" %}"></script>
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+        <link rel="stylesheet" href="{% static 'client_side_image_cropping/croppie.css' %}">
+        <link rel="stylesheet" href="{% static 'client_side_image_cropping/cropping_widget.css' %}">
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
         <script src="{% static "client_side_image_cropping/croppie.min.js" %}"></script>
         <script src="{% static "client_side_image_cropping/cropping_widget.js" %}"></script>
     </head>
@@ -75,5 +77,5 @@ Constructor parameters for the `ClientsideCroppingWidget`:
 * `preview_width` and `preview_height` (int): Dimensions of the preview of the cropped image that will appear in the form. Defaults to the `width` and `height` paramters if omitted.
 * `clearable` (bool): Add a "Delete image" button to the widget. If omitted, the button will be visible only if the `required` parameter of the `ImageField` is set ot False.
 * `format` (str): The file format of the resulting image. Must be either `'jpeg'` (default), `'png'` or `'webp'`.
-* `quality` (int): The quality of the image as a percentage. Only applicable if `format` is set to `'jpeg'`. Set to a low value for high compression, or `100` for lossless compression.
+* `quality` (int): The output quality as a percentage from 5 to 100 (default 85), used for JPEG and WebP where supported by the browser. Higher values generally produce larger files; 100 does not guarantee lossless compression.
 * `file_name` (str): File name of the cropped image. If omitted, a random file name will be generated to avoid name collisions.

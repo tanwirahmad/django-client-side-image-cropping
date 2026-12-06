@@ -1,4 +1,4 @@
-import base64, io, string, typing, os
+import base64, binascii, io, string, typing, os
 from .utils import py36_choices as choices
 
 from django.conf import settings
@@ -15,8 +15,8 @@ class ClientsideCroppingWidget(Widget):
     def __init__(self,
                  width: int,
                  height: int,
-                 preview_width: typing.Optional[int],
-                 preview_height: typing.Optional[int],
+                 preview_width: typing.Optional[int] = None,
+                 preview_height: typing.Optional[int] = None,
                  clearable: typing.Optional[bool] = None,
                  format: str = "jpeg",
                  quality: int = 85,
@@ -52,7 +52,7 @@ class ClientsideCroppingWidget(Widget):
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
         context['widget'].update(self.widget_context)
-        context['input_clearable'] = bool('required' not in attrs) if self.clearable is None else self.clearable
+        context['input_clearable'] = bool('required' not in (attrs or {})) if self.clearable is None else self.clearable
 
         if value is None:
             context['current_img_url'] = ""
@@ -85,8 +85,16 @@ class ClientsideCroppingWidget(Widget):
 
         # The cropped image is base64-encoded and saved in a hidden input, because Internet Explorer doesn't provide
         # the HTML5 File API.
+        try:
+            header, encoded = data[name].split(";base64,", 1)
+            if header not in ("data:image/jpeg", "data:image/png", "data:image/webp"):
+                return data[name]
+            decoded = base64.b64decode(encoded, validate=True)
+        except (ValueError, binascii.Error):
+            # FileField turns a non-file value into a normal validation error.
+            return data[name]
         file = io.BytesIO()
-        file_size = file.write(base64.b64decode(data[name].split(";base64,")[1]))
+        file_size = file.write(decoded)
         file.seek(0)
         inmem_file = InMemoryUploadedFile(
             file=file,
